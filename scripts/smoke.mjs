@@ -71,6 +71,16 @@ for (const [o, n, want] of cases) {
 
 // docs/embedding.md lists every function export, and only real ones.
 {
+  const n = e.sg_version();
+  const v = new TextDecoder().decode(new Uint8Array(e.memory.buffer, e.sg_out(), n));
+  if (!/^sorograft-engine \S+ \(sorograft [0-9a-f]{7}\)$/.test(v)) {
+    console.error(`sg_version gave ${JSON.stringify(v)}; was the engine built with scripts/build-engine.sh?`);
+    process.exit(1);
+  }
+  console.log(v);
+}
+
+{
   const doc = fs.readFileSync(new URL("../docs/embedding.md", import.meta.url), "utf8");
   const documented = new Set([...doc.matchAll(/^\| `(sg_\w+)` \|/gm)].map((m) => m[1]));
   const exported = Object.keys(e).filter((k) => k.startsWith("sg_") && !["sg_alloc", "sg_free", "sg_out"].includes(k));
