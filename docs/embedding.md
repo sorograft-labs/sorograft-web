@@ -19,6 +19,7 @@ Every function takes its inputs as `(pointer, length)` pairs in the module's mem
 |---|---|---|
 | `sg_check` | old wasm, new wasm | sorograft's JSON report ([format](https://github.com/sorograft-labs/sorograft/blob/main/docs/configuration.md)) |
 | `sg_check_specs` | old spec, new spec (base64 XDR text) | the same JSON report |
+| `sg_version` | nothing | `sorograft-engine <version> (sorograft <rev>)`, the engine and the sorograft commit it was built from |
 | `sg_explain` | rule id, e.g. `SG102` | that rule's section of sorograft's docs/rules.md, as Markdown |
 | `sg_inspect` | `side` (0 = deployed, 1 = new, a plain integer argument first), wasm | the interface as JSON, plus `spec_shaking` |
 | `sg_instance_key` | contract ID (`C…`) | base64 `LedgerKey` of the contract instance |

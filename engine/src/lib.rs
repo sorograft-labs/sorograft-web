@@ -335,6 +335,28 @@ pub unsafe extern "C" fn sg_check_specs(a: *const u8, al: usize, b: *const u8, b
     finish(check_specs(bytes(a, al), bytes(b, bl)))
 }
 
+/// `sorograft-engine <version> (sorograft <rev>)`. The rev is the
+/// sorograft commit the engine was built from, passed in by
+/// `scripts/build-engine.sh` as `SOROGRAFT_REV`; plain `cargo build` gives
+/// `unknown`.
+///
+/// ```
+/// assert!(sorograft_engine::version().starts_with("sorograft-engine "));
+/// ```
+pub fn version() -> String {
+    format!(
+        "sorograft-engine {} (sorograft {})",
+        env!("CARGO_PKG_VERSION"),
+        option_env!("SOROGRAFT_REV").unwrap_or("unknown")
+    )
+}
+
+/// The [`version`] string; takes no input.
+#[no_mangle]
+pub extern "C" fn sg_version() -> isize {
+    finish(Ok(version().into_bytes()))
+}
+
 /// # Safety
 /// The range must be filled [`sg_alloc`] memory holding UTF-8.
 #[no_mangle]
