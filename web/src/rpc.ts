@@ -29,6 +29,9 @@ export function rememberRpc(url: string): void {
   }
 }
 
+/** How long one RPC call may take before the page gives up. */
+export const RPC_TIMEOUT_MS = 15_000;
+
 /** Statuses worth one more try: rate limited, or a proxy in trouble. */
 const TRANSIENT = new Set([429, 502, 503, 504]);
 
@@ -51,8 +54,12 @@ async function post(rpcUrl: string, key: string): Promise<Response> {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLedgerEntries", params: { keys: [key] } }),
+      signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new Error(`the RPC did not answer within ${RPC_TIMEOUT_MS / 1000} s`);
+    }
     throw new Error(`could not reach ${rpcUrl} (offline, or the server does not allow browser requests)`);
   }
 }
