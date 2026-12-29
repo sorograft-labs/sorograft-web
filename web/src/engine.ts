@@ -10,6 +10,7 @@ interface Exports {
   sg_check(a: number, al: number, b: number, bl: number): number;
   sg_check_specs(a: number, al: number, b: number, bl: number): number;
   sg_explain(a: number, al: number): number;
+  sg_version(): number;
   sg_inspect(side: number, a: number, al: number): number;
   sg_instance_key(a: number, al: number): number;
   sg_code_key(a: number, al: number): number;
@@ -21,6 +22,7 @@ type Fn =
   | "sg_check"
   | "sg_check_specs"
   | "sg_explain"
+  | "sg_version"
   | "sg_inspect"
   | "sg_instance_key"
   | "sg_code_key"
@@ -66,6 +68,11 @@ export class Engine {
   /** Like `check`, for two base64 contract specs (no wasm). */
   checkSpecs(oldSpecB64: string, newSpecB64: string): Report {
     return JSON.parse(dec.decode(this.call("sg_check_specs", [enc.encode(oldSpecB64), enc.encode(newSpecB64)]))) as Report;
+  }
+
+  /** `sorograft-engine <version> (sorograft <rev>)`. */
+  version(): string {
+    return dec.decode(this.call("sg_version", []));
   }
 
   /** A rule's section of sorograft's docs/rules.md, as Markdown, or null. */
