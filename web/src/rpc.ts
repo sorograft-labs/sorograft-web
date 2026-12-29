@@ -110,6 +110,23 @@ export interface Fetched {
   host: string;
 }
 
+/**
+ * Why a custom RPC URL can't be used, or null if it can. It must parse and
+ * use https, except for a node on this machine (http://localhost or
+ * 127.0.0.1), which is handy for a local quickstart container.
+ */
+export function rpcUrlProblem(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return `${raw} is not a URL (it should look like https://rpc.example.org)`;
+  }
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol === "https:" || (url.protocol === "http:" && local)) return null;
+  return `${url.protocol.replace(":", "")} is not allowed for an RPC URL: use https (http only for localhost)`;
+}
+
 /** The host part of an RPC URL, or the URL itself if it doesn't parse. */
 export function rpcHost(rpcUrl: string): string {
   try {
