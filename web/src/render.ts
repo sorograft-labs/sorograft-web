@@ -73,7 +73,7 @@ export function renderReport(
 
   const shown = report.findings.filter((f) => showInfo || f.severity !== "info");
   if (shown.length === 0) {
-    target.append(el("p", "empty", report.findings.length ? "Only additions (info). Turn on “Show additions” to see them." : "No interface, storage or event changes."));
+    target.append(el("p", "empty", report.findings.length ? "Only additions (info)." : "No interface, storage or event changes."));
     target.append(renderInterfaces(builds));
     return;
   }
