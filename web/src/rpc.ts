@@ -138,6 +138,9 @@ export function rpcHost(rpcUrl: string): string {
 
 /** Fetches by contract ID or, for 64 hex characters, by wasm hash. */
 export async function fetchWasm(engine: Engine, idOrHash: string, rpcUrl: string): Promise<Fetched> {
+  // A typo in a custom URL would otherwise surface as a generic fetch error.
+  const problem = rpcUrlProblem(rpcUrl);
+  if (problem) throw new Error(problem);
   const wasm = isWasmHash(idOrHash)
     ? await fetchWasmByHash(engine, idOrHash, rpcUrl)
     : await fetchContractWasm(engine, idOrHash, rpcUrl);
