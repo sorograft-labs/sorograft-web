@@ -7,7 +7,7 @@ Everything is chosen in the page; there are no settings files.
 | Option | RPC |
 |---|---|
 | Testnet | `https://soroban-testnet.stellar.org` (SDF, allows browser requests) |
-| Custom RPC URL | any Stellar RPC endpoint |
+| Custom RPC URL | any Stellar RPC endpoint over `https://` (`http://` only for `localhost`) |
 
 The last custom RPC URL that returned a build is remembered in this browser (`localStorage`, key `sorograft.customRpc`) and prefilled the next time you pick **Custom RPC URL** on either side. Nothing else is stored, and nothing is sent anywhere. If the browser blocks storage the page works the same, it just won't remember.
 
