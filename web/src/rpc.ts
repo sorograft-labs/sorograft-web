@@ -29,6 +29,9 @@ export function rememberRpc(url: string): void {
   }
 }
 
+/** How long one RPC call may take before the page gives up. */
+export const RPC_TIMEOUT_MS = 15_000;
+
 /** Statuses worth one more try: rate limited, or a proxy in trouble. */
 const TRANSIENT = new Set([429, 502, 503, 504]);
 
@@ -51,8 +54,12 @@ async function post(rpcUrl: string, key: string): Promise<Response> {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLedgerEntries", params: { keys: [key] } }),
+      signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") {
+      throw new Error(`the RPC did not answer within ${RPC_TIMEOUT_MS / 1000} s`);
+    }
     throw new Error(`could not reach ${rpcUrl} (offline, or the server does not allow browser requests)`);
   }
 }
@@ -103,6 +110,23 @@ export interface Fetched {
   host: string;
 }
 
+/**
+ * Why a custom RPC URL can't be used, or null if it can. It must parse and
+ * use https, except for a node on this machine (http://localhost or
+ * 127.0.0.1), which is handy for a local quickstart container.
+ */
+export function rpcUrlProblem(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return `${raw} is not a URL (it should look like https://rpc.example.org)`;
+  }
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  if (url.protocol === "https:" || (url.protocol === "http:" && local)) return null;
+  return `${url.protocol.replace(":", "")} is not allowed for an RPC URL: use https (http only for localhost)`;
+}
+
 /** The host part of an RPC URL, or the URL itself if it doesn't parse. */
 export function rpcHost(rpcUrl: string): string {
   try {
@@ -114,6 +138,9 @@ export function rpcHost(rpcUrl: string): string {
 
 /** Fetches by contract ID or, for 64 hex characters, by wasm hash. */
 export async function fetchWasm(engine: Engine, idOrHash: string, rpcUrl: string): Promise<Fetched> {
+  // A typo in a custom URL would otherwise surface as a generic fetch error.
+  const problem = rpcUrlProblem(rpcUrl);
+  if (problem) throw new Error(problem);
   const wasm = isWasmHash(idOrHash)
     ? await fetchWasmByHash(engine, idOrHash, rpcUrl)
     : await fetchContractWasm(engine, idOrHash, rpcUrl);
