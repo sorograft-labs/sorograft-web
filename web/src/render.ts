@@ -25,6 +25,13 @@ function plural(n: number, word: string): string {
 /** Looks up a rule's documentation (Markdown), e.g. `engine.explain`. */
 export type Explain = (rule: string) => string | null;
 
+let engineVersion = "";
+
+/** Sets the engine version shown under the findings table. */
+export function setEngineVersion(v: string): void {
+  engineVersion = v;
+}
+
 export function renderReport(
   target: HTMLElement,
   report: Report,
@@ -116,6 +123,8 @@ export function renderReport(
   const wrap = el("div", "table-wrap");
   wrap.append(table);
   target.append(wrap);
+  // Which rules ran: worth quoting when reporting a wrong verdict.
+  target.append(el("p", "report-version", `Report format ${report.format_version}${engineVersion ? ` · ${engineVersion}` : ""}`));
   target.append(renderInterfaces(builds));
 }
 

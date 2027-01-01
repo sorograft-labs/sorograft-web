@@ -1,7 +1,7 @@
 import "./style.css";
 import { Engine, MAX_WASM_BYTES, type Report } from "./engine";
 import { NETWORKS, fetchWasm, isWasmHash, rememberRpc, rememberedRpc, rpcHost } from "./rpc";
-import { renderEmptyState, renderError, renderReport } from "./render";
+import { renderEmptyState, renderError, renderReport, setEngineVersion } from "./render";
 
 type Side = "old" | "new";
 
@@ -19,6 +19,7 @@ const enginePromise = Engine.load().then(
   (engine) => {
     engineControls().forEach((b) => (b.disabled = false));
     $("#engine-status").textContent = "";
+    setEngineVersion(engine.version());
     return engine;
   },
   (e: Error) => {
