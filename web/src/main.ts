@@ -80,6 +80,7 @@ function setBuild(side: Side, bytes: Uint8Array, label: string, detail: Detail =
 /** Unloads one side: its status, its inputs and the result go back to empty. */
 function clearBuild(side: Side): void {
   builds[side] = null;
+  $<HTMLButtonElement>("#swap").disabled = true;
   const status = $(`#${side}-status`);
   status.textContent = "";
   status.title = "";
@@ -97,6 +98,7 @@ function clearBuild(side: Side): void {
 
 async function run(): Promise<void> {
   const out = $("#result");
+  $<HTMLButtonElement>("#swap").disabled = !builds.old || !builds.new;
   if (!builds.old || !builds.new) return;
   const engine = await enginePromise;
   try {
@@ -220,3 +222,42 @@ window.addEventListener("afterprint", () => {
   closedForPrint.forEach((d) => (d.open = false));
   closedForPrint = [];
 });
+
+/** Exchanges the two loaded builds, with their status lines, and re-runs. */
+function swapBuilds(): void {
+  if (!builds.old || !builds.new) return;
+  [builds.old, builds.new] = [builds.new, builds.old];
+  const a = $("#old-status");
+  const b = $("#new-status");
+  [a.textContent, b.textContent] = [b.textContent, a.textContent];
+  [a.title, b.title] = [b.title, a.title];
+  void run();
+}
+
+$("#swap").addEventListener("click", swapBuilds);
+
+// Theme: follows the system until the toggle is used, then remembered.
+const THEME_KEY = "sorograft.theme";
+function applyTheme(theme: "light" | "dark"): void {
+  document.documentElement.dataset.theme = theme;
+  $("#theme-toggle").textContent = theme === "dark" ? "Light theme" : "Dark theme";
+}
+{
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(THEME_KEY);
+  } catch {
+    // Storage blocked: follow the system theme.
+  }
+  const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved === "light" || saved === "dark" ? saved : systemDark ? "dark" : "light");
+  $("#theme-toggle").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Works for this visit only.
+    }
+  });
+}
