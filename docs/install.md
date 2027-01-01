@@ -18,3 +18,7 @@ Re-run `npm run engine` after changing anything in `engine/`, or after bumping t
 ## Deploying
 
 `dist/` is a static site: `index.html`, one JS bundle, one CSS file, `sorograft.wasm` and the example contracts. Any static host works. This repository deploys to GitHub Pages from `.github/workflows/pages.yml` once Pages is enabled with "GitHub Actions" as the source.
+
+## Devcontainer
+
+Opening the repo in a devcontainer (VS Code "Reopen in Container", or GitHub Codespaces) gives you Rust with the `wasm32-unknown-unknown` target and Node 24, installs dependencies with `--ignore-scripts` and builds the engine. Then run `npm run dev`.

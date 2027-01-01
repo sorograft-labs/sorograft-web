@@ -146,6 +146,11 @@ button:disabled { opacity: 0.5; cursor: progress; filter: none; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .report-version { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; }
 .findings { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.sev-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; }
+.chip { padding: 2px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.8rem; }
+.chip[aria-pressed="true"].sev-breaking { background: var(--breaking-bg); color: var(--breaking); border-color: var(--breaking); }
+.chip[aria-pressed="true"].sev-warning { background: var(--warning-bg); color: var(--warning); border-color: var(--warning); }
+.chip[aria-pressed="true"].sev-info { color: var(--text); border-color: var(--text); }
 .findings th, .findings td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .findings tr:last-child td { border-bottom: 0; }
 .findings th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }

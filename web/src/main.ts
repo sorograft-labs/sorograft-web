@@ -105,7 +105,8 @@ async function run(): Promise<void> {
     const old = engine.inspect("old", builds.old.bytes);
     const nw = engine.inspect("new", builds.new.bytes);
     lastReport = engine.check(builds.old.bytes, builds.new.bytes);
-    renderReport(out, lastReport, { old, new: nw }, $<HTMLInputElement>("#show-info").checked, (rule) =>
+    // Every finding goes in the table; the severity chips hide rows.
+    renderReport(out, lastReport, { old, new: nw }, true, (rule) =>
       engine.explain(rule),
     );
     $("#download").hidden = false;
@@ -200,7 +201,6 @@ document.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((b) =>
 const linked = /^#example=(safe|breaking)$/.exec(location.hash)?.[1];
 if (linked) void showExample(`vault-v2-${linked}`);
 
-$<HTMLInputElement>("#show-info").addEventListener("change", () => void run());
 
 $("#download").addEventListener("click", () => {
   if (!lastReport) return;

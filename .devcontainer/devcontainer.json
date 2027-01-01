@@ -1,0 +1,15 @@
+{
+  "name": "sorograft-web",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" }
+  },
+  // --ignore-scripts: no dependency install hooks run, as in CI (SECURITY.md).
+  "postCreateCommand": "rustup target add wasm32-unknown-unknown && npm ci --ignore-scripts --no-audit --no-fund && npm run engine",
+  "forwardPorts": [5173],
+  "customizations": {
+    "vscode": {
+      "extensions": ["rust-lang.rust-analyzer"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Reviewers per module (see docs/modules/). The last matching line wins.
+*                   @WebDeveloper-Jose
+/engine/            @WebDeveloper-Jose
+/web/src/engine.ts  @WebDeveloper-Jose
+/web/src/rpc.ts     @WebDeveloper-Jose
+/web/src/render.ts  @WebDeveloper-Jose
+/web/               @WebDeveloper-Jose
+/.github/           @WebDeveloper-Jose
+/scripts/           @WebDeveloper-Jose

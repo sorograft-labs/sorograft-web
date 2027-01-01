@@ -80,7 +80,7 @@ export function renderReport(
 
   const shown = report.findings.filter((f) => showInfo || f.severity !== "info");
   if (shown.length === 0) {
-    target.append(el("p", "empty", report.findings.length ? "Only additions (info). Turn on “Show additions” to see them." : "No interface, storage or event changes."));
+    target.append(el("p", "empty", report.findings.length ? "Only additions (info)." : "No interface, storage or event changes."));
     target.append(renderInterfaces(builds));
     return;
   }
@@ -120,12 +120,52 @@ export function renderReport(
     body.append(tr);
   });
   table.append(body);
+  target.append(severityChips(table, shown));
   const wrap = el("div", "table-wrap");
   wrap.append(table);
   target.append(wrap);
   // Which rules ran: worth quoting when reporting a wrong verdict.
   target.append(el("p", "report-version", `Report format ${report.format_version}${engineVersion ? ` · ${engineVersion}` : ""}`));
   target.append(renderInterfaces(builds));
+}
+
+type Severity = Finding["severity"];
+
+/** Severities whose rows are hidden; kept across re-renders. Additions
+ * (info) start hidden, as the old "Show additions" checkbox did. */
+const hiddenSeverities = new Set<Severity>(["info"]);
+
+/** Hides or shows each row (and its open explanation) by severity. */
+function applySeverityFilter(table: HTMLTableElement): void {
+  table.querySelectorAll<HTMLTableRowElement>("tbody tr[class^='sev-']").forEach((tr) => {
+    const hide = hiddenSeverities.has(tr.className.slice(4) as Severity);
+    tr.hidden = hide;
+    const next = tr.nextElementSibling as HTMLTableRowElement | null;
+    if (next?.classList.contains("explanation")) next.hidden = hide;
+  });
+}
+
+/** One toggle chip per severity present, with its count. */
+function severityChips(table: HTMLTableElement, findings: Finding[]): HTMLElement {
+  const bar = el("div", "sev-chips");
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "Show findings by severity");
+  for (const sev of ["breaking", "warning", "info"] as const) {
+    const n = findings.filter((f) => f.severity === sev).length;
+    if (!n) continue;
+    const chip = el("button", `chip sev-${sev}`, `${sev} ${n}`);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(!hiddenSeverities.has(sev)));
+    chip.addEventListener("click", () => {
+      if (hiddenSeverities.has(sev)) hiddenSeverities.delete(sev);
+      else hiddenSeverities.add(sev);
+      chip.setAttribute("aria-pressed", String(!hiddenSeverities.has(sev)));
+      applySeverityFilter(table);
+    });
+    bar.append(chip);
+  }
+  applySeverityFilter(table);
+  return bar;
 }
 
 function row(f: Finding, explain: Explain): HTMLTableRowElement {
